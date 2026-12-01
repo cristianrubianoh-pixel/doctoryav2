@@ -36,3 +36,4 @@ build/
 referencia/
 CLAUDE.md
 .claude/
+.env

@@ -8,35 +8,55 @@ API REST en Spring Boot para agendamiento de citas medicas.
 - Docker Desktop (encendido)
 - IntelliJ IDEA
 
-## Pasos para ejecutar
+## Configuracion
 
-1. En la raiz del proyecto levantar la base de datos:
+Copiar `.env_example` como `.env` en la raiz del proyecto y poner los valores reales:
+
+```
+DB_HOST=localhost
+DB_PORT=3310
+DB_USERNAME=root
+DB_PASSWORD=admin123
+DB_DATABASE=doctorya
+```
+
+El archivo `.env` no se sube al repositorio.
+
+## Levantar todo con Docker
+
+Levanta la base de datos y la API:
+
+```
+docker compose up -d --build
+```
+
+La API puede reiniciarse algunas veces mientras MySQL arranca y crea las tablas. Es normal.
+
+## Trabajar desde IntelliJ
+
+1. Levantar solo la base de datos:
 
    ```
-   docker compose up -d
+   docker compose up -d mysql
    ```
 
-2. Esperar unos 30 segundos mientras MySQL arranca y crea las tablas.
-3. Abrir el archivo `pom.xml` en IntelliJ como proyecto.
-4. Ejecutar la clase `DoctoryaApplication`.
+2. Abrir el archivo `pom.xml` en IntelliJ como proyecto.
+3. Ejecutar la clase `DoctoryaApplication`. La conexion se toma del archivo `.env`.
+
+## Comprobar que la API esta arriba
+
+```
+GET http://localhost:8080/api/saludo
+```
+
+Debe responder `Hola mundo`.
 
 ## URL
 
 - API: http://localhost:8080/api
 - Swagger: http://localhost:8080/api/swagger-ui/index.html
 
-## Conexion a la base de datos
-
-| Dato | Valor |
-|------|-------|
-| Host | localhost |
-| Puerto | 3310 |
-| Base | doctorya |
-| Usuario | root |
-| Clave | admin123 |
-| Contenedor | bd_doctorya |
-
-## Apagar y encender la base
+## Apagar y encender
 
 ```
 docker compose stop
@@ -47,15 +67,14 @@ Los datos se conservan en el volumen `datos_doctorya`.
 
 ## Reiniciar la base desde cero
 
-Borra el contenedor y el volumen, y vuelve a crear las tablas con `schema-doctorya.sql`:
+Borra los contenedores y el volumen, y vuelve a crear las tablas con `schema-doctorya.sql`:
 
 ```
 docker compose down -v
-docker compose up -d
+docker compose up -d --build
 ```
 
 ## Errores comunes
 
-- **Puerto 3310 ocupado**: otro programa o contenedor esta usando el puerto. Detenerlo (`docker ps` para ver cual) o cambiar el puerto en `docker-compose.yml` y en `application.properties`.
-- **El nombre de contenedor bd_doctorya ya esta en uso**: existe un contenedor creado fuera del compose. Borrarlo con `docker rm -f bd_doctorya` y volver a ejecutar `docker compose up -d`.
-- **Los cambios en schema-doctorya.sql no se ven**: el script solo se ejecuta cuando la base esta vacia (primer arranque). Para aplicar cambios hay que reiniciar la base desde cero con `docker compose down -v` y `docker compose up -d`.
+- **Puerto 3310 u 8080 ocupado**: otro programa o contenedor esta usando el puerto. Detenerlo (`docker ps` para ver cual).
+- **Los cambios en schema-doctorya.sql no se ven**: el script solo se ejecuta cuando la base esta vacia (primer arranque). Para aplicarlos hay que reiniciar la base desde cero con `docker compose down -v`.
