@@ -19,7 +19,7 @@ jobs:
       - name: Probar con JMeter
         run: |
           curl -sL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar xz
-          apache-jmeter-5.6.3/bin/jmeter -n -t jmeter/doctorya-funcionales.jmx -l resultados.jtl
+          apache-jmeter-5.6.3/bin/jmeter -n -t jmeter/doctorya-funcionales.jmx -l resultados.jtl -e -o reporte-html
           if grep ',false,' resultados.jtl; then exit 1; fi
 
       - name: Guardar resultados de JMeter
@@ -27,7 +27,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: resultados-jmeter
-          path: resultados.jtl
+          path: |
+            resultados.jtl
+            reporte-html
 
   deploy:
     needs: pruebas
